@@ -1,6 +1,6 @@
 #include "data/spritesheet.h"
-
 #include "types.h"
+#include "js_log.h"
 #include "drawing.h"
 #include "text.h"
 #include "spelldata.h"
@@ -11,11 +11,8 @@
 #include "animation.h"
 #include "random.h"
 
-#define VERSION SV("v0.1.5")
+#define VERSION SV("v0.1.6")
 
-extern void js_log_s(const char *text, uint32_t len);
-extern void js_log_f(float value);
-extern void js_log_i(int value);
 extern void js_set_cursor_default();
 extern void js_set_cursor_pointer();
 extern void js_set_cursor_grab();
@@ -299,16 +296,19 @@ __attribute__((export_name("init"))) void init()
 
     // ====================================
 
-    _init_ui_button(&screen_draft_spells, SCR_W_1_8, SCR_H_7_8, 70, BTN_H_SMALL, SV("Quit match"), cbk_goto_title);
-    _init_ui_button(&screen_draft_spells, SCR_W_3_8, SCR_H_7_8, 115, BTN_H_SMALL, SV("DEBUG-- ready up!"), cbk_goto_game);
-    _init_ui_button(&screen_draft_spells, 95, 50, 450, 100, SV(""), dummy_cbk);
-    _init_ui_button(&screen_draft_spells, 45, 175, 550, 100, SV(""), dummy_cbk);
-    _init_ui_button(&screen_draft_spells, 95, SCR_H - 175, 450, 110, SV(""), dummy_cbk);
-    _init_ui_label(&screen_draft_spells, 115, 55, SV("Opponent deck"));
-    _init_ui_label(&screen_draft_spells, 55, 180, SV("AVAILABLE CARDS"));
-    _init_ui_label(&screen_draft_spells, 115, 352, SV("Your deck"));
+    _init_ui_button(&screen_draft_spells, SCR_W_1_8, SCR_H_7_8+4, 115, BTN_H_SMALL, SV("Quit match (forfeit)"), cbk_goto_title);
+    _init_ui_button(&screen_draft_spells, SCR_W_3_8, SCR_H_7_8+4, 115, BTN_H_SMALL, SV("DEBUG-- ready up!"), cbk_goto_game);
+    _init_ui_button(&screen_draft_spells, SCR_W_5_8, SCR_H_7_8+4, 120, BTN_H_SMALL, SV("DEBUG-- spawn spell"), cbk_spawn_spell);
+    // not buttons, zones, but that ok.
+    _init_ui_button(&screen_draft_spells, SCR_W_1_8,  SCR_H_1_8, SCR_W_6_8,  SCR_H_2_8, SV(""), dummy_cbk);
+    _init_ui_button(&screen_draft_spells, SCR_W_1_10, SCR_H_3_8, SCR_W_8_10, SCR_H_2_8, SV(""), dummy_cbk);
+    _init_ui_button(&screen_draft_spells, SCR_W_1_8,  SCR_H_5_8, SCR_W_6_8,  SCR_H_2_8, SV(""), dummy_cbk);
 
-    _init_ui_button(&screen_draft_spells, 20, 90, 115, BTN_H_SMALL, SV("[DBG] spawn spell"), cbk_spawn_spell);
+    _init_ui_label(&screen_draft_spells, SCR_W_1_8, SCR_H_1_8, SV("Opponent deck"));
+    _init_ui_label(&screen_draft_spells, SCR_W_1_10, SCR_H_3_8, SV("AVAILABLE CARDS"));
+    _init_ui_label(&screen_draft_spells, SCR_W_1_8, SCR_H_5_8, SV("Your deck"));
+
+    _init_ui_label(&screen_draft_spells, SCR_W_4_8-12, 12, SV("Your turn to draft!"));
 
     // ====================================
 
@@ -321,6 +321,12 @@ __attribute__((export_name("init"))) void init()
     set_and_start_timer(2, cbk_hb, &HeartBeatTimer);
 
     rng_init(729, &rng); // re-init later when we need sync, using server-random!
+
+    // explicit set to 0 or else whole thing is uninitialized (lol!)
+    for (int a_i = 0; a_i < MAX_ANIM_ONSCREEN; a_i++)
+    {
+        all_animations[a_i] = (Animation){0};
+    }
 }
 
 __attribute__((export_name("update"))) void update(double timestamp_ms)
