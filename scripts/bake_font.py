@@ -106,7 +106,6 @@ typedef struct
     const uint8_t spacing;
     const uint8_t rows;
     const uint8_t *data_8;
-    const uint16_t *data_16;
 }} Glyph;
 """
 
@@ -114,12 +113,12 @@ typedef struct
         fp.write(PREAMBLE)
         for i, (k, v) in enumerate(registry.items()):
             fp.write(DEF_8(index=i, n_rows=len(v), data=pixelslist_to_literal(v)))
-            fp.write(DEF_16(index=i, n_rows=2 * len(v), data=pixelslist_to_lit16(v)))
+            # fp.write(DEF_16(index=i, n_rows=2 * len(v), data=pixelslist_to_lit16(v)))
         # Then, write the mapping table:
         fp.write("static const Glyph all_glyphs[N_CHARS] = {\n")
         for i, (k, v) in enumerate(registry.items()):
             fp.write(
-                f"{{'{c_escaped(k)}', {get_spacing(k)}, {len(v)}, glyph_{i}_8, glyph_{i}_16}},\n"
+                f"{{'{c_escaped(k)}', {get_spacing(k)}, {len(v)}, glyph_{i}_8}},\n"
             )
         fp.write("};\n")
 
