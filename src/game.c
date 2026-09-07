@@ -9,8 +9,9 @@
 #include "network.h"
 #include "sounds.h"
 #include "animation.h"
+#include "random.h"
 
-#define VERSION SV("v0.1.4")
+#define VERSION SV("v0.1.5")
 
 extern void js_log_s(const char *text, uint32_t len);
 extern void js_log_f(float value);
@@ -71,6 +72,8 @@ static double last_timestamp = 0.0;
 Timer Timer1 = {0};
 Timer Timer2 = {0};
 Timer HeartBeatTimer = {0};
+
+XorShift32RNG rng;
 
 #define MAX_BTNS 15
 #define MAX_LABELS 15
@@ -209,7 +212,7 @@ void _init_ui_staticsprite(struct screen *target_scr,
 }
 
 void _add_spellobj_to_screen(struct screen *target_scr,
-                             int x, int y, struct spellinfo info)
+                             int x, int y, const SpellInfo *info)
 {
     struct spellobject newobj =
         {
@@ -224,12 +227,15 @@ void _add_spellobj_to_screen(struct screen *target_scr,
 
 void cbk_spawn_spell()
 {
-    if (all_screens[CURR_SCREEN].n_spellobjs + 1 > MAX_SPELLS)
+    if (all_screens[CURR_SCREEN].n_spellobjs > MAX_SPELLS)
     {
         js_log_s("Can't spawn another spellobj!!", 30);
         return;
     }
-    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], 150 + 32 * all_screens[CURR_SCREEN].n_spellobjs, 150, spell00);
+
+    const SpellInfo *spellptr = get_random_spell(&rng);
+
+    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], 150 + 32 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
     play_sfx1(sfx_buf);
 }
 
@@ -312,8 +318,9 @@ __attribute__((export_name("init"))) void init()
     all_screens[SCREEN_DRAFT_SPELLS_ID] = screen_draft_spells;
 
     // ====================================
-
     set_and_start_timer(2, cbk_hb, &HeartBeatTimer);
+
+    rng_init(729, &rng); // re-init later when we need sync, using server-random!
 }
 
 __attribute__((export_name("update"))) void update(double timestamp_ms)
@@ -482,7 +489,7 @@ __attribute__((export_name("draw"))) void draw(void)
     }
     for (int spe_i = 0; spe_i < this_scr->n_spellobjs; spe_i++)
     {
-        _draw_sprite(this_scr->spellobjs[spe_i].spelldata.sprite, this_scr->spellobjs[spe_i].x, this_scr->spellobjs[spe_i].y);
+        _draw_sprite(this_scr->spellobjs[spe_i].spelldata->sprite, this_scr->spellobjs[spe_i].x, this_scr->spellobjs[spe_i].y);
         if (this_scr->spellobjs[spe_i].hover_state)
         {
             // draw tooltip
@@ -491,9 +498,9 @@ __attribute__((export_name("draw"))) void draw(void)
             _fill_rect(0xFF220022, cx - 54, cy + 23, cx + 54, cy + 101);
             _draw_rect(0xFFDDAAFF, cx - 55, cy + 22, cx + 55, cy + 42);
             _draw_rect(0xFFDDAAFF, cx - 55, cy + 43, cx + 55, cy + 102);
-            _render_sv(cx - 50, cy + 27, this_scr->spellobjs[spe_i].spelldata.name);
-            _render_int(cx + 40, cy + 27, this_scr->spellobjs[spe_i].spelldata.cost);
-            _render_sv(cx - 50, cy + 47, this_scr->spellobjs[spe_i].spelldata.description);
+            _render_sv(cx - 50, cy + 27, this_scr->spellobjs[spe_i].spelldata->name);
+            _render_int(cx + 40, cy + 27, this_scr->spellobjs[spe_i].spelldata->cost);
+            _render_sv(cx - 50, cy + 47, this_scr->spellobjs[spe_i].spelldata->description);
         }
     }
 
