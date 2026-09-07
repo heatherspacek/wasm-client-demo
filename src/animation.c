@@ -1,7 +1,6 @@
 #include "animation.h"
 #include "drawing.h"
 
-
 static int _anim_inactive(Animation *a) {
     return a->anim_ctr >= a->anim_len;
 }
@@ -15,7 +14,7 @@ static int _first_open_anim_slot(AnimationArena aa)
             return a_i;
         }
     }
-    return -1;
+    return 0;
 }
 
 void tick_all_animations(AnimationArena aa)
