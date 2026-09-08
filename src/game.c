@@ -224,7 +224,7 @@ void _add_spellobj_to_screen(struct screen *target_scr,
 
 void cbk_spawn_spell()
 {
-    if (all_screens[CURR_SCREEN].n_spellobjs > MAX_SPELLS)
+    if (all_screens[CURR_SCREEN].n_spellobjs >= MAX_SPELLS)
     {
         js_log_s("Can't spawn another spellobj!!", 30);
         return;
@@ -232,7 +232,7 @@ void cbk_spawn_spell()
 
     const SpellInfo *spellptr = get_random_spell(&rng);
 
-    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], 150 + 32 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
+    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], SCR_W_2_8 + 32 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
     play_sfx1(sfx_buf);
 }
 
@@ -525,13 +525,13 @@ __attribute__((export_name("draw"))) void draw(void)
         _draw_vbar(0xFFAA0000, 250, 250, 16, 65, 0.4);
         _draw_vbar(0xFF00AA00, 290, 250, 24, 65, 0.8);
         _draw_vbar(0xFF0000AA, 330, 250, 32, 65, 0.95);
+
+        _render_int(210, 0, inputs.mouse_x);
+        _render_sv(240, 0, SV(","));
+        _render_int(250, 0, inputs.mouse_y);
     }
 
     draw_timer(0, 0, &Timer1);
-
-    _render_int(210, 0, inputs.mouse_x);
-    _render_sv(240, 0, SV(","));
-    _render_int(250, 0, inputs.mouse_y);
 
     // ============= M O U S E pointer =====
     _draw_rect(0xFFFFFFFF, inputs.mouse_x - 1, inputs.mouse_y - 1, inputs.mouse_x + 1, inputs.mouse_y + 1);
