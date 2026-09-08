@@ -1,5 +1,18 @@
+#include "types.h"
 #include "spelldata.h"
 
+// fg, bg
+// taken from "db32" pallete
+const uint32_t spelltypecolors[] = {
+    0xFF8A4276, 0xFF3C2845,
+    0xFFBA7BD7, 0xFF8A4276,
+    0xFF30BE6A, 0xFF2F694B,
+    0xFFB7AD9B, 0xFF525659,
+    0xFF826030, 0xFF743F3F,
+    0xFF36F2FB, 0xFF342022,
+    0xFF6357D9, 0xFF3232AC,
+    0xFFE4CD5F, 0xFFE16E5B,
+};
 
 const SpellInfo spell00 = {
     .name = SVC("Ice Lance"),

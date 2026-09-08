@@ -76,7 +76,7 @@ XorShift32RNG rng;
 #define MAX_LABELS 15
 #define MAX_UIVALUES 35
 #define MAX_STATICSPRITES 15
-#define MAX_SPELLS 15
+#define MAX_SPELLS 30
 #define MAX_SCREENS 6
 
 #define SCREEN_TITLE_ID 0
@@ -232,7 +232,7 @@ void cbk_spawn_spell()
 
     const SpellInfo *spellptr = get_random_spell(&rng);
 
-    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], SCR_W_2_8 + 32 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
+    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], SCR_W_2_8 + 15 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
     play_sfx1(sfx_buf);
 }
 
@@ -495,18 +495,23 @@ __attribute__((export_name("draw"))) void draw(void)
     }
     for (int spe_i = 0; spe_i < this_scr->n_spellobjs; spe_i++)
     {
-        _draw_sprite(this_scr->spellobjs[spe_i].spelldata->sprite, this_scr->spellobjs[spe_i].x, this_scr->spellobjs[spe_i].y);
-        if (this_scr->spellobjs[spe_i].hover_state)
+        struct spellobject scpy = this_scr->spellobjs[spe_i];
+        enum Spelltype st = scpy.spelldata->type;
+        uint32_t col_bg = spelltypecolors[2 * st + 1];
+        uint32_t col_fg = spelltypecolors[2 * st];
+        _draw_rect(col_bg, scpy.x, scpy.y, scpy.x+31, scpy.y+31);
+        _draw_sprite(scpy.spelldata->sprite, scpy.x, scpy.y);
+        if (scpy.hover_state)
         {
             // draw tooltip
-            int cx = this_scr->spellobjs[spe_i].x + 16;
-            int cy = this_scr->spellobjs[spe_i].y + 16;
-            _fill_rect(0xFF220022, cx - 54, cy + 23, cx + 54, cy + 101);
-            _draw_rect(0xFFDDAAFF, cx - 55, cy + 22, cx + 55, cy + 42);
-            _draw_rect(0xFFDDAAFF, cx - 55, cy + 43, cx + 55, cy + 102);
-            _render_sv(cx - 50, cy + 27, this_scr->spellobjs[spe_i].spelldata->name);
-            _render_int(cx + 40, cy + 27, this_scr->spellobjs[spe_i].spelldata->cost);
-            _render_sv(cx - 50, cy + 47, this_scr->spellobjs[spe_i].spelldata->description);
+            int cx = scpy.x + 16;
+            int cy = scpy.y + 16;
+            _fill_rect(col_bg, cx - 54, cy + 23, cx + 54, cy + 101);
+            _draw_rect(col_fg, cx - 55, cy + 22, cx + 55, cy + 42);
+            _draw_rect(col_fg, cx - 55, cy + 43, cx + 55, cy + 102);
+            _render_sv(cx - 50, cy + 27, scpy.spelldata->name);
+            _render_int(cx + 40, cy + 27, scpy.spelldata->cost);
+            _render_sv(cx - 50, cy + 47, scpy.spelldata->description);
         }
     }
 

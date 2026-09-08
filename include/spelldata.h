@@ -16,6 +16,8 @@ enum Spelltype
     ICE = 7
 };
 
+extern const uint32_t spelltypecolors[16];
+
 typedef struct
 {
     String_View name;
