@@ -73,10 +73,10 @@ void _draw_circle(int xm, int ym, int r)
     int x = -r, y = 0, err = 2 - 2 * r; /* II. Quadrant */
     do
     {
-        setPixel(xm - x, ym + y); /*   I. Quadrant */
-        setPixel(xm - y, ym - x); /*  II. Quadrant */
-        setPixel(xm + x, ym - y); /* III. Quadrant */
-        setPixel(xm + y, ym + x); /*  IV. Quadrant */
+        setPixel(CLIPX(xm - x), CLIPY(ym + y)); /*   I. Quadrant */
+        setPixel(CLIPX(xm - y), CLIPY(ym - x)); /*  II. Quadrant */
+        setPixel(CLIPX(xm + x), CLIPY(ym - y)); /* III. Quadrant */
+        setPixel(CLIPX(xm + y), CLIPY(ym + x)); /*  IV. Quadrant */
         r = err;
         if (r <= y)
             err += ++y * 2 + 1; /* e_xy+e_y < 0 */
@@ -91,10 +91,10 @@ void _draw_sparkle(int xm, int ym, int r)
     int offs = r;
     do
     {
-        setPixel(xm - y + offs, ym + x + offs);
-        setPixel(xm - y + offs, ym - x - offs);
-        setPixel(xm + y - offs, ym - x - offs);
-        setPixel(xm + y - offs, ym + x + offs);
+        setPixel(CLIPX(xm - y + offs), CLIPY(ym + x + offs));
+        setPixel(CLIPX(xm - y + offs), CLIPY(ym - x - offs));
+        setPixel(CLIPX(xm + y - offs), CLIPY(ym - x - offs));
+        setPixel(CLIPX(xm + y - offs), CLIPY(ym + x + offs));
         r = err;
         if (r <= y)
             err += ++y * 2 + 1; /* e_xy+e_y < 0 */
