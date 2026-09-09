@@ -222,19 +222,19 @@ void _add_spellobj_to_screen(struct screen *target_scr,
     target_scr->n_spellobjs++;
 }
 
-void cbk_spawn_spell()
-{
-    if (all_screens[CURR_SCREEN].n_spellobjs >= MAX_SPELLS)
-    {
-        js_log_s("Can't spawn another spellobj!!", 30);
-        return;
-    }
-
-    const SpellInfo *spellptr = get_random_spell(&rng);
-
-    _add_spellobj_to_screen(&all_screens[CURR_SCREEN], SCR_W_2_8 + 15 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
-    play_sfx1(sfx_buf);
-}
+// void cbk_spawn_spell()
+// {
+//     if (all_screens[CURR_SCREEN].n_spellobjs >= MAX_SPELLS)
+//     {
+//         js_log_s("Can't spawn another spellobj!!", 30);
+//         return;
+//     }
+//
+//     const SpellInfo *spellptr = get_random_spell(&rng);
+//
+//     _add_spellobj_to_screen(&all_screens[CURR_SCREEN], SCR_W_2_8 + 15 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
+//     play_sfx1(sfx_buf);
+// }
 
 int latency_timer_ms;
 void cbk_hb() {
@@ -257,11 +257,10 @@ int _mouse_in_rect(int x, int y, int w, int h)
            inputs.mouse_y <= (y + h);
 }
 
-
 AnimationArena all_animations;
 
-
-GamePhase GP;
+GamePhase GP = INACTIVE;
+GameState GS = {0};
 
 // reeeeeeally doubting this pattern.
 int server_status_label_id;
@@ -275,12 +274,8 @@ __attribute__((export_name("init"))) void init()
     struct screen screen_draft_weapon;
     struct screen screen_draft_spells;
 
-    GP = INACTIVE;
-
     _init_ui_label(&screen_title, SCR_W_1_2 - 98, SCR_H_1_10, SV("HEATHER'S UNNAMED WIZARD GAME~"));
-
     _init_ui_label(&screen_title, 8, SCR_H_9_10 + 12, VERSION);
-
     server_status_label_id = _init_ui_label(&screen_title, SCR_W_7_10 + 12, SCR_H_9_10 + 12, SV("Connecting to server..."));
 
     _init_ui_button(&screen_title, SCR_W_1_2 - 60, SCR_H_4_10, 120, BTN_H_SMALL, SV("Start Game"), cbk_goto_draft);
@@ -298,7 +293,7 @@ __attribute__((export_name("init"))) void init()
 
     _init_ui_button(&screen_draft_spells, SCR_W_1_8, SCR_H_7_8+4, 115, BTN_H_SMALL, SV("Quit match (forfeit)"), cbk_goto_title);
     _init_ui_button(&screen_draft_spells, SCR_W_3_8, SCR_H_7_8+4, 115, BTN_H_SMALL, SV("DEBUG-- ready up!"), cbk_goto_game);
-    _init_ui_button(&screen_draft_spells, SCR_W_5_8, SCR_H_7_8+4, 120, BTN_H_SMALL, SV("DEBUG-- spawn spell"), cbk_spawn_spell);
+    // _init_ui_button(&screen_draft_spells, SCR_W_5_8, SCR_H_7_8+4, 120, BTN_H_SMALL, SV("DEBUG-- spawn spell"), cbk_spawn_spell);
     // not buttons, zones, but that ok.
     _init_ui_button(&screen_draft_spells, SCR_W_1_8,  SCR_H_1_8, SCR_W_6_8,  SCR_H_2_8, SV(""), dummy_cbk);
     _init_ui_button(&screen_draft_spells, SCR_W_1_10, SCR_H_3_8, SCR_W_8_10, SCR_H_2_8, SV(""), dummy_cbk);
@@ -308,7 +303,7 @@ __attribute__((export_name("init"))) void init()
     _init_ui_label(&screen_draft_spells, SCR_W_1_10, SCR_H_3_8, SV("AVAILABLE CARDS"));
     _init_ui_label(&screen_draft_spells, SCR_W_1_8, SCR_H_5_8, SV("Your deck"));
 
-    _init_ui_label(&screen_draft_spells, SCR_W_4_8-12, 12, SV("Your turn to draft!"));
+    _init_ui_label(&screen_draft_spells, SCR_W_3_8, 12, SV("Your turn to draft!"));
 
     // ====================================
 
@@ -337,7 +332,6 @@ __attribute__((export_name("update"))) void update(double timestamp_ms)
     }
     else {
         time_elapsed = timestamp_ms - last_timestamp;
-
     }
     last_timestamp = timestamp_ms;
 
@@ -360,8 +354,8 @@ __attribute__((export_name("update"))) void update(double timestamp_ms)
     // - go to a different gamestate_update fcn depending on the enum...
     //   - for example, during draft, decrement timer, check if player has made selection, talk to the server.
     //   - during combat, increment resources, check for health-depleted, talk to the server.
-    void (*gfunc)() = determine_gamefunc(GP);
-    gfunc();
+    GameFunc gf = choose_gamefunc(GP); // phase determines what function...
+    gf(GS); // state struct is useful flow control!
 
     // perform UI state updates for the current screen.
     struct screen *this_scr = &all_screens[CURR_SCREEN];

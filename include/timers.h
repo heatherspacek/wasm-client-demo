@@ -8,6 +8,8 @@ typedef struct {
     int visible;
 } Timer;
 
+extern Timer Timer1;
+
 void set_and_start_timer(int init_seconds, void *callback, Timer *timer);
 
 void fire_and_stop_timer(Timer *timer);
