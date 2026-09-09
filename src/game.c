@@ -500,6 +500,7 @@ __attribute__((export_name("draw"))) void draw(void)
         uint32_t col_bg = spelltypecolors[2 * st + 1];
         uint32_t col_fg = spelltypecolors[2 * st];
         _draw_rect(col_bg, scpy.x, scpy.y, scpy.x+31, scpy.y+31);
+        _draw_rect(col_fg, scpy.x+1, scpy.y+1, scpy.x+30, scpy.y+30);
         _draw_sprite(scpy.spelldata->sprite, scpy.x, scpy.y);
         if (scpy.hover_state)
         {
