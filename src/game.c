@@ -517,15 +517,15 @@ __attribute__((export_name("draw"))) void draw(void)
 
     if (DBG_TOGGLE)
     {
-        int DEBUG_N_SPRITES = 16;
-        for (int i = 0; i < DEBUG_N_SPRITES; i++)
-        {
-            int row = 64 + (i % 10) * 32;
-            int col = 150 + (i / 10) * 64;
-
-            _draw_sprite(all_sprites[i], col, row);
-            _render_int(col - 16, row, i);
-        }
+        // int DEBUG_N_SPRITES = 16;
+        // for (int i = 0; i < DEBUG_N_SPRITES; i++)
+        // {
+        //     int row = 64 + (i % 10) * 32;
+        //     int col = 150 + (i / 10) * 64;
+        //
+        //     _draw_sprite(all_sprites[i], col, row);
+        //     _render_int(col - 16, row, i);
+        // }
 
         _draw_vbar(0xFFAA0000, 250, 250, 16, 65, 0.4);
         _draw_vbar(0xFF00AA00, 290, 250, 24, 65, 0.8);
