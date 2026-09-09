@@ -1,6 +1,8 @@
 #include "gamestate.h"
 #include "js_log.h"
 #include "timers.h"
+#include "screens.h"
+#include "drawing.h"
 
 GameState gamefunc_inactive(GameState gs) {
     return gs;
@@ -17,6 +19,12 @@ GameState gamefunc_draft(GameState gs) {
     if (gs.last_phase == INACTIVE) {
         // INACTIVE --> DRAFT
         set_and_start_timer(30, draft_timeout_cbk, &Timer1);
+
+        for (int i = 0; i < 5; i++)
+        {
+            const SpellInfo *spellptr = get_random_spell(&rng);
+            _add_spellobj_to_screen(&all_screens[CURR_SCREEN], SCR_W_2_8 + 36 * all_screens[CURR_SCREEN].n_spellobjs, 150, spellptr);
+        }
     }
 
     if (gs.your_turn) {

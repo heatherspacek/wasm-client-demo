@@ -1,6 +1,7 @@
 #include "data/spritesheet.h"
 #include "types.h"
 #include "js_log.h"
+#include "screens.h"
 #include "drawing.h"
 #include "text.h"
 #include "spelldata.h"
@@ -54,9 +55,7 @@ __attribute__((export_name("sfx_buffer_ptr")))
 uint32_t
 sfx_buffer_ptr(void) { return (uint32_t)(uintptr_t)sfx_buf; }
 
-
-static int FRAME_CNT = 0;
-static int CURR_SCREEN = 0;
+int CURR_SCREEN = 0;
 
 static int PREV_CLICK_STATE = 0;
 static int CURR_GRABBED_I = -1;
@@ -72,70 +71,12 @@ Timer HeartBeatTimer = {0};
 
 XorShift32RNG rng;
 
-#define MAX_BTNS 15
-#define MAX_LABELS 15
-#define MAX_UIVALUES 35
-#define MAX_STATICSPRITES 15
-#define MAX_SPELLS 30
-#define MAX_SCREENS 6
+AnimationArena all_animations;
 
-#define SCREEN_TITLE_ID 0
-#define SCREEN_SETTINGS_ID 1
-#define SCREEN_DRAFT_WEAP_ID 2
-#define SCREEN_DRAFT_SPELLS_ID 3
-#define SCREEN_COMBAT_ID 4
+GamePhase GP = INACTIVE;
+GameState GS = {0};
 
-struct ui_button
-{
-    int x;
-    int y;
-    int w;
-    int h;
-    int hover_state;
-    int click_state; // 1=primed
-    String_View label;
-    void (*cbk)();
-};
-
-struct ui_staticsprite
-{
-    int x;
-    int y;
-    const uint32_t *sprite;
-};
-
-// for consts!
-struct ui_label
-{
-    int x;
-    int y;
-    String_View label;
-};
-
-// non-consts (values)!
-struct ui_value
-{
-    int x;
-    int y;
-    int value;
-    int digits_used;
-};
-
-struct screen
-{
-    struct ui_button buttons[MAX_BTNS];
-    int n_buttons;
-    struct ui_label labels[MAX_LABELS];
-    int n_labels;
-    struct ui_value values[MAX_UIVALUES];
-    int n_values;
-
-    struct ui_staticsprite staticsprites[MAX_STATICSPRITES];
-    int n_staticsprites;
-    struct spellobject spellobjs[MAX_SPELLS];
-    int n_spellobjs;
-};
-static struct screen all_screens[MAX_SCREENS];
+struct screen all_screens[MAX_SCREENS];
 
 void dummy_cbk() {}
 void cbk_goto_settings()
@@ -155,7 +96,8 @@ void cbk_goto_draft()
 {
     DBG_TOGGLE = 0;
     CURR_SCREEN = SCREEN_DRAFT_SPELLS_ID;
-    set_and_start_timer(30, dummy_cbk, &Timer1);
+    GP = DRAFT;
+    // set_and_start_timer(30, dummy_cbk, &Timer1);
     play_sfx1(sfx_buf);
 }
 void cbk_goto_game()
@@ -257,11 +199,6 @@ int _mouse_in_rect(int x, int y, int w, int h)
            inputs.mouse_y <= (y + h);
 }
 
-AnimationArena all_animations;
-
-GamePhase GP = INACTIVE;
-GameState GS = {0};
-
 // reeeeeeally doubting this pattern.
 int server_status_label_id;
 int latency_timer_value_id;
@@ -355,7 +292,7 @@ __attribute__((export_name("update"))) void update(double timestamp_ms)
     //   - for example, during draft, decrement timer, check if player has made selection, talk to the server.
     //   - during combat, increment resources, check for health-depleted, talk to the server.
     GameFunc gf = choose_gamefunc(GP); // phase determines what function...
-    gf(GS); // state struct is useful flow control!
+    GS = gf(GS); // state struct is useful flow control!
 
     // perform UI state updates for the current screen.
     struct screen *this_scr = &all_screens[CURR_SCREEN];
