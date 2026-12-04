@@ -52,9 +52,9 @@ void _fill_rect(Pixel col, int x1, int y1, int x2, int y2)
     x2 = CLIPX(x2);
     y1 = CLIPY(y1);
     y2 = CLIPY(y2);
-    for (int xx = x1; xx <= x2; xx++)
+    for (int yy = y1; yy <= y2; yy++)
     {
-        for (int yy = y1; yy <= y2; yy++)
+        for (int xx = x1; xx <= x2; xx++)
         {
             _write_px(col, xx, yy);
         }
