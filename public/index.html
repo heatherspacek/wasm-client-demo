@@ -86,8 +86,9 @@
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
       // max integer scale that fits vertically
-      const intscale = Math.max(1, Math.floor(window.innerHeight / (LOGICAL_H / dpr)));
-      scale = intscale / dpr;
+      const intscale_h = Math.max(1, Math.floor(window.innerHeight / (LOGICAL_H / dpr)));
+      const intscale_w = Math.max(1, Math.floor(window.innerWidth / (LOGICAL_W / dpr)));
+      scale = Math.min(intscale_w, intscale_h) / dpr;
 
       canvas.style.width = (LOGICAL_W * scale) + "px";
       ctx.imageSmoothingEnabled = false;
