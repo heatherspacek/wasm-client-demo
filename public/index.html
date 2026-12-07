@@ -81,7 +81,7 @@
     const canvas = document.getElementById("c");
     canvas.width = LOGICAL_W;
     canvas.height = LOGICAL_H;
-    const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+    const ctx = canvas.getContext("2d", { alpha: false });
     let scale = 1.0;
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
