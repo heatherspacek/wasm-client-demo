@@ -18,6 +18,7 @@ BAKE_HEADERS = $(FONT_HEADER) $(SPRITE_HEADER)
 CFLAGS = \
 	--target=wasm32 \
 	-nostdlib \
+	-msimd128 \
 	-I$(INCLUDE) \
 	-Wall \
 	-Wl,--no-entry \
