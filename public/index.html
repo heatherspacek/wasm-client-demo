@@ -120,8 +120,6 @@
     });
     canvas.addEventListener("contextmenu", e => e.preventDefault());
 
-    const memory = new WebAssembly.Memory({ initial: 2048, maximum: 8192 });
-
     const audioContext = new AudioContext();
     const audioBuffer = audioContext.createBuffer(1, 512, audioContext.sampleRate);
 
@@ -136,7 +134,6 @@
     (async () => {
       const imports = {
         env: {
-          memory,
           js_log_s(textPtr, textLen) {
             console.log(readString(textPtr, textLen));
           },
@@ -159,6 +156,7 @@
       const inputPtr = wasm.input_state_ptr();
       const bufferPtr = wasm.screenbuffer_ptr();
       const sfxPtr = wasm.sfx_buffer_ptr();
+      const memory = wasm.memory;
       const uint8View = new Uint8Array(memory.buffer);
       const decoder = new TextDecoder("utf-8");
       function readString(ptr, len) {
@@ -189,7 +187,7 @@
       const bufferSize = LOGICAL_W * LOGICAL_H * 4;
       const wasmInput = new Float32Array(memory.buffer, inputPtr, 3);
       const wasmPixels = new Uint8ClampedArray(memory.buffer, bufferPtr, bufferSize);
-      const screenImageData = new ImageData(LOGICAL_W, LOGICAL_H);
+      const screenImageData = new ImageData(wasmPixels, LOGICAL_W, LOGICAL_H);
       wasm.init();
       function loop(timestamp) {
         wasmInput[0] = inputView[0];
@@ -197,9 +195,7 @@
         wasmInput[2] = inputView[2];
         wasm.update(timestamp);
         wasm.draw();
-        screenImageData.data.set(wasmPixels);
         ctx.putImageData(screenImageData, 0, 0);
-
         requestAnimationFrame(loop);
       }
 

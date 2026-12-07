@@ -23,7 +23,7 @@ CFLAGS = \
 	-Wl,--no-entry \
 	-Wl,--export-dynamic \
 	-Wl,--allow-undefined \
-	-Wl,--import-memory \
+	-Wl,--stack-first \
 	-O2 \
 
 .PHONY: all clean
